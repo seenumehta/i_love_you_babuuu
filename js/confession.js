@@ -317,10 +317,19 @@ window.ConfessionModule = (function () {
       if (timerText) timerText.textContent = "Hold";
     }
 
-    heartBtn.addEventListener("pointerdown", startHold);
-    heartBtn.addEventListener("pointerup", cancelHold);
-    heartBtn.addEventListener("pointerleave", cancelHold);
-    heartBtn.addEventListener("pointercancel", cancelHold);
+    heartBtn.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+
+  try {
+    heartBtn.setPointerCapture(e.pointerId);
+  } catch (err) {}
+
+  startHold(e);
+});
+
+heartBtn.addEventListener("pointerup", cancelHold);
+heartBtn.addEventListener("pointercancel", cancelHold);
+heartBtn.addEventListener("lostpointercapture", cancelHold);;
 
     // Optional voice recording play button (never autoplays)
     if (voiceBtn) {
