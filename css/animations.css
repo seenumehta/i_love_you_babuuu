@@ -1,0 +1,171 @@
+/* ============================================================================
+ * 00:00 — A NEW YEAR WITH YOU 💜
+ * Animations & Reduced-Motion Overrides (css/animations.css)
+ * ========================================================================== */
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes nebulaDrift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(3%, 4%) scale(1.08); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(217, 70, 239, 0.35), 0 0 40px rgba(139, 92, 246, 0.2); }
+  50% { box-shadow: 0 0 32px rgba(236, 72, 153, 0.65), 0 0 60px rgba(139, 92, 246, 0.38); }
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.16); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.12); }
+  70% { transform: scale(1); }
+}
+
+@keyframes shakeError {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes floatParticleUp {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6) rotate(0deg); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), -140px) scale(1.25) rotate(var(--rot, 24deg)); }
+}
+
+@keyframes fallPetal {
+  0% { opacity: 0; transform: translate(0, -30px) rotate(0deg); }
+  15% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(var(--dx, 40px), 105vh) rotate(var(--rot, 220deg)); }
+}
+
+@keyframes countdownPop {
+  0% { opacity: 0; transform: scale(0.45); }
+  45% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 0.95; transform: scale(1); }
+}
+
+/* Applied Ambient Animations */
+.nebula-1 { animation: nebulaDrift 18s ease-in-out infinite; }
+.nebula-2 { animation: nebulaDrift 22s ease-in-out infinite reverse; }
+.btn-glow { animation: pulseGlow 3.2s ease-in-out infinite; }
+.floating-envelope-btn { animation: floatSlow 4.5s ease-in-out infinite; }
+.glowing-finale-heart,
+.merged-heart-icon { animation: heartbeat 1.8s ease-in-out infinite; }
+
+.fade-in-up {
+  animation: fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.shake-error {
+  animation: shakeError 0.42s ease-in-out;
+}
+
+.countdown-pop {
+  animation: countdownPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Global Floating FX Elements */
+.fx-heart, .fx-sparkle {
+  position: fixed;
+  pointer-events: none;
+  font-size: 1.35rem;
+  animation: floatParticleUp 1.6s ease-out forwards;
+  z-index: 95;
+}
+
+.fx-petal {
+  position: fixed;
+  top: -20px;
+  pointer-events: none;
+  font-size: 1.25rem;
+  animation: fallPetal 4.2s ease-in forwards;
+  z-index: 95;
+}
+
+/* SVG Flower Seed-to-Bloom Transitions */
+.svg-stem {
+  stroke-dasharray: 150;
+  stroke-dashoffset: 150;
+  transition: stroke-dashoffset 1.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.flower-blooming .svg-stem {
+  stroke-dashoffset: 0;
+}
+
+.svg-leaf {
+  opacity: 0;
+  transform-box: fill-box;
+  transform: scale(0.1);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+}
+
+.leaf-left { transform-origin: right bottom; transition-delay: 0.9s; }
+.leaf-right { transform-origin: left bottom; transition-delay: 1.15s; }
+
+.flower-blooming .svg-leaf {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.svg-petal {
+  opacity: 0;
+  transform-origin: 0px 0px;
+  transform: rotate(0deg) scale(0.05);
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+}
+
+.flower-blooming .petal-1 { opacity: 0.95; transform: rotate(0deg) scale(1); transition-delay: 1.45s; }
+.flower-blooming .petal-2 { opacity: 0.95; transform: rotate(72deg) scale(1); transition-delay: 1.62s; }
+.flower-blooming .petal-3 { opacity: 0.95; transform: rotate(144deg) scale(1); transition-delay: 1.79s; }
+.flower-blooming .petal-4 { opacity: 0.95; transform: rotate(216deg) scale(1); transition-delay: 1.96s; }
+.flower-blooming .petal-5 { opacity: 0.95; transform: rotate(288deg) scale(1); transition-delay: 2.13s; }
+.flower-blooming .petal-6 { opacity: 0.98; transform: rotate(36deg) scale(0.86); transition-delay: 2.3s; }
+.flower-blooming .petal-7 { opacity: 0.98; transform: rotate(156deg) scale(0.86); transition-delay: 2.45s; }
+.flower-blooming .petal-8 { opacity: 0.98; transform: rotate(276deg) scale(0.86); transition-delay: 2.6s; }
+
+.svg-flower-core {
+  opacity: 0;
+  transform: scale(0);
+  transform-origin: 0px -6px;
+  transition: transform 0.7s ease 2.7s, opacity 0.6s ease 2.7s;
+}
+
+.flower-blooming .svg-flower-core {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.svg-seed {
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.flower-blooming .svg-seed {
+  opacity: 0.25;
+  transform: translate(130px, 272px) scale(0.65);
+}
+
+/* ============================================================================
+ * ACCESSIBILITY: PREFERS-REDUCED-MOTION
+ * ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

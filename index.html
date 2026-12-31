@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090414" />
+  <meta name="description" content="00:00 — A New Year With You 💜 An interactive romantic universe crafted for Neha." />
+  <title>00:00 — A New Year With You 💜</title>
+
+  <!-- Google Fonts with system fallbacks if offline -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+
+  <!-- Pinned GSAP 3.12.5 CDN (application works gracefully even if CDN is offline) -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <!-- Global Ambient Galaxy Canvas & Soft Nebula Layers -->
+  <canvas id="galaxy-bg-canvas" aria-hidden="true"></canvas>
+  <div class="nebula-layer nebula-1" aria-hidden="true"></div>
+  <div class="nebula-layer nebula-2" aria-hidden="true"></div>
+  <div class="light-rays-layer" aria-hidden="true"></div>
+
+  <!-- Global Particle Overlay (for bursts, floating petals, hearts) -->
+  <div id="global-fx-layer" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Developer Preview Mode Banner (only shown when ?previewCapsule=true) -->
+  <div id="dev-preview-banner" class="dev-preview-banner" hidden>
+    <span>🔧 DEVELOPER PREVIEW MODE — Time Capsule preview active (real unlock date &amp; lock state unchanged)</span>
+    <button type="button" id="dev-jump-capsule-btn" class="btn-chip">Open Time Capsule Preview 💌</button>
+  </div>
+
+  <!-- Persistent Navigation Bar (revealed after opening screen) -->
+  <header id="persistent-nav" class="persistent-nav" hidden>
+    <div class="nav-left">
+      <button type="button" id="nav-home-btn" class="nav-icon-btn" aria-label="Return to Magical Room" title="Magical Room">
+        <span class="nav-brand-dot">💜</span>
+        <span class="nav-brand-text">00:00</span>
+      </button>
+      <div class="nav-location">
+        <span id="nav-current-experience" class="nav-current-label">The Magical Room</span>
+        <div class="nav-progress-track" aria-label="Exploration progress">
+          <div id="nav-progress-fill" class="nav-progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <button type="button" id="nav-doors-pill" class="nav-pill-btn" aria-label="Open quick navigation menu" title="All Experiences">
+        <span id="nav-doors-count">0/4</span>
+        <span class="nav-pill-label">Doors</span>
+      </button>
+      <button type="button" id="bg-music-toggle" class="nav-icon-btn" aria-label="Play or pause background music" aria-pressed="false" title="Background Music">
+        <span id="bg-music-icon">🎵</span>
+      </button>
+      <button type="button" id="sfx-mute-toggle" class="nav-icon-btn" aria-label="Mute or unmute sound effects" aria-pressed="false" title="Sound Effects">
+        <span id="sfx-mute-icon">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Quick Navigation Drawer Modal -->
+  <div id="nav-drawer-overlay" class="modal-overlay" hidden>
+    <div class="modal-card nav-drawer-card" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="modal-header">
+        <h2 id="drawer-title" class="serif-title">Our Universe Map ✨</h2>
+        <button type="button" id="close-drawer-btn" class="icon-close-btn" aria-label="Close menu">&times;</button>
+      </div>
+      <p id="drawer-progress-summary" class="muted-text"></p>
+      <nav id="drawer-links" class="drawer-links" aria-label="All experiences"></nav>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal for Relationship Museum Photographs -->
+  <div id="photo-lightbox" class="modal-overlay" hidden>
+    <div class="modal-card lightbox-card" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+      <button type="button" id="close-lightbox-btn" class="icon-close-btn lightbox-close" aria-label="Close photo">&times;</button>
+      <div id="lightbox-media" class="lightbox-media"></div>
+      <p id="lightbox-caption" class="handwritten-text lightbox-caption"></p>
+      <p id="lightbox-date" class="muted-text lightbox-date"></p>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MAIN VIEWS CONTAINER
+       ====================================================================== -->
+  <main id="app-main">
+
+    <!-- 1. OPENING EXPERIENCE: THE MIDNIGHT COUNTDOWN -->
+    <section id="view-opening" class="app-view active" aria-label="Midnight Countdown">
+      <div class="opening-wrapper">
+        <div class="cosmic-badge">00:00 &bull; NEW YEAR 2027 &bull; FOR NEHA 💜</div>
+        <h1 id="opening-heading" class="hero-title serif-title">Before this year ends, I have something for you...</h1>
+        <p id="opening-subtitle" class="hero-subtitle">Another year is about to begin. And there's someone I want in every chapter of mine.</p>
+
+        <!-- Live IST Countdown -->
+        <div id="countdown-panel" class="countdown-panel glass-card">
+          <div class="countdown-grid" id="countdown-grid" role="timer" aria-live="off">
+            <div class="countdown-unit">
+              <span id="cd-days" class="countdown-num">00</span>
+              <span class="countdown-label">Days</span>
+            </div>
+            <div class="countdown-sep" aria-hidden="true">:</div>
+            <div class="countdown-unit">
+              <span id="cd-hours" class="countdown-num">00</span>
+              <span class="countdown-label">Hours</span>
+            </div>
+            <div class="countdown-sep" aria-hidden="true">:</div>
+            <div class="countdown-unit">
+              <span id="cd-minutes" class="countdown-num">00</span>
+              <span class="countdown-label">Minutes</span>
+            </div>
+            <div class="countdown-sep" aria-hidden="true">:</div>
+            <div class="countdown-unit">
+              <span id="cd-seconds" class="countdown-num">00</span>
+              <span class="countdown-label">Seconds</span>
+            </div>
+          </div>
+          <p id="countdown-post-message" class="serif-title post-midnight-msg" hidden></p>
+          <p class="countdown-tz-note" id="countdown-tz-note">Counting down to 1 January 2027, 00:00:00 IST (Asia/Kolkata)</p>
+        </div>
+
+        <button type="button" id="start-journey-btn" class="btn-primary btn-glow btn-lg">
+          Let's Begin 💜
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. THE MAGICAL ROOM: FOUR GLOWING DOORS -->
+    <section id="view-room" class="app-view" aria-label="The Magical Room" hidden>
+      <div class="section-container">
+        <div class="section-header centered">
+          <span class="eyebrow">WELCOME TO OUR LITTLE UNIVERSE, MY PURPLE</span>
+          <h2 class="serif-title section-title">Four Magical Doors</h2>
+          <p class="section-desc">Explore them in any order you like — each door holds a piece of my heart waiting for you.</p>
+        </div>
+
+        <div class="doors-grid" id="doors-grid">
+          <!-- Door 1 -->
+          <article class="door-card door-theme-rose" data-door="door-1" tabindex="0" role="button" aria-label="Open Door 1: The Things I Never Said">
+            <div class="door-status-dot" aria-hidden="true" title="Explored"></div>
+            <div class="door-arch">
+              <div class="door-panel">
+                <div class="door-glow-core"></div>
+                <span class="door-emoji">💌</span>
+                <span class="door-knob"></span>
+              </div>
+            </div>
+            <div class="door-info">
+              <span class="door-number">DOOR 01</span>
+              <h3 class="serif-title">The Things I Never Said</h3>
+              <p>Letter wall, two merging hearts, reassurance for hard days &amp; a warm hug.</p>
+              <span class="door-progress-badge" id="door-1-badge">0/4 explored</span>
+            </div>
+          </article>
+
+          <!-- Door 2 -->
+          <article class="door-card door-theme-lavender" data-door="door-2" tabindex="0" role="button" aria-label="Open Door 2: Your Little Surprises">
+            <div class="door-status-dot" aria-hidden="true" title="Explored"></div>
+            <div class="door-arch">
+              <div class="door-panel">
+                <div class="door-glow-core"></div>
+                <span class="door-emoji">🧸</span>
+                <span class="door-knob"></span>
+              </div>
+            </div>
+            <div class="door-info">
+              <span class="door-number">DOOR 02</span>
+              <h3 class="serif-title">Your Little Surprises</h3>
+              <p>Playful love quizzes, scratch-to-reveal cards &amp; a voice surprise for you.</p>
+              <span class="door-progress-badge" id="door-2-badge">0/4 explored</span>
+            </div>
+          </article>
+
+          <!-- Door 3 -->
+          <article class="door-card door-theme-cosmic" data-door="door-3" tabindex="0" role="button" aria-label="Open Door 3: Our Universe">
+            <div class="door-status-dot" aria-hidden="true" title="Explored"></div>
+            <div class="door-arch">
+              <div class="door-panel">
+                <div class="door-glow-core"></div>
+                <span class="door-emoji">🌌</span>
+                <span class="door-knob"></span>
+              </div>
+            </div>
+            <div class="door-info">
+              <span class="door-number">DOOR 03</span>
+              <h3 class="serif-title">Our Universe</h3>
+              <p>Name constellation, blooming flower, scrapbook museum, 12 promises &amp; wish stars.</p>
+              <span class="door-progress-badge" id="door-3-badge">0/5 explored</span>
+            </div>
+          </article>
+
+          <!-- Door 4 -->
+          <article class="door-card door-theme-gold" data-door="door-4" tabindex="0" role="button" aria-label="Open Door 4: A Secret Meant Only For You">
+            <div class="door-status-dot" aria-hidden="true" title="Explored"></div>
+            <div class="door-arch">
+              <div class="door-panel">
+                <div class="door-glow-core"></div>
+                <span class="door-emoji">🔐</span>
+                <span class="door-knob"></span>
+              </div>
+            </div>
+            <div class="door-info">
+              <span class="door-number">DOOR 04</span>
+              <h3 class="serif-title">A Secret Meant Only For You</h3>
+              <p>A password-locked letter &amp; our December 2027 Digital Time Capsule.</p>
+              <span class="door-progress-badge" id="door-4-badge">0/2 explored</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- The Last Door Entrance -->
+        <div class="last-door-banner glass-card">
+          <div class="last-door-banner-text">
+            <span class="eyebrow">BEFORE WE ENTER 2027</span>
+            <h3 class="serif-title">The Last Door: Choose Us Again 💍</h3>
+            <p class="muted-text">Whenever you're ready, open the final door to step into our New Year finale.</p>
+          </div>
+          <button type="button" id="open-last-door-btn" class="btn-primary btn-glow">
+            Step To The Last Door ✨
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         DOOR 1: 💌 THE THINGS I NEVER SAID
+         ====================================================================== -->
+    <section id="view-door-1" class="app-view door-experience" aria-label="Door 1: The Things I Never Said" hidden>
+      <div class="section-container">
+        <div class="door-top-bar">
+          <button type="button" class="btn-ghost return-room-btn">← Return to Room</button>
+          <span class="door-pill-title">💌 Door 1: The Things I Never Said</span>
+        </div>
+
+        <div class="sub-tabs" role="tablist" aria-label="Door 1 Experiences">
+          <button type="button" class="sub-tab active" data-door="door-1" data-panel="panel-letter-wall" role="tab" aria-selected="true">Letter Wall</button>
+          <button type="button" class="sub-tab" data-door="door-1" data-panel="panel-confession" role="tab" aria-selected="false">Two Hearts 🫀</button>
+          <button type="button" class="sub-tab" data-door="door-1" data-panel="panel-reassurance" role="tab" aria-selected="false">Difficult Days</button>
+          <button type="button" class="sub-tab" data-door="door-1" data-panel="panel-hug" role="tab" aria-selected="false">A Hug 🤗</button>
+        </div>
+
+        <!-- Panel 1A: Floating Letter Wall (Sec 10) -->
+        <div id="panel-letter-wall" class="exp-panel active" role="tabpanel">
+          <div class="section-header centered">
+            <h2 id="letter-wall-heading" class="serif-title section-title">The Things I Want You To Know</h2>
+            <p id="letter-wall-sub" class="section-desc">Tap any glowing card to unfold what's written inside.</p>
+          </div>
+          <div id="letter-wall-grid" class="letter-wall-grid"></div>
+        </div>
+
+        <!-- Panel 1B: You Are Mine, And I Am Yours (Sec 9) -->
+        <div id="panel-confession" class="exp-panel" role="tabpanel" hidden>
+          <div class="section-header centered">
+            <h2 id="confession-heading" class="serif-title section-title">You Are Mine, And I Am Yours 🫀</h2>
+            <p id="confession-instruction" class="section-desc">Bring these two hearts together...</p>
+          </div>
+
+          <div id="hearts-stage" class="hearts-stage glass-card">
+            <div class="hearts-arena" id="hearts-arena">
+              <div id="heart-me" class="draggable-heart heart-me" role="button" tabindex="0" aria-label="Drag Me heart towards Neha heart">
+                <span class="heart-glyph" aria-hidden="true">💜</span>
+                <span class="heart-tag" id="heart-me-label">Me</span>
+              </div>
+
+              <div class="hearts-bridge-hint" id="hearts-bridge-hint" aria-hidden="true">↔</div>
+
+              <div id="heart-her" class="draggable-heart heart-her" role="button" tabindex="0" aria-label="Drag Neha heart towards Me heart">
+                <span class="heart-glyph" aria-hidden="true">💗</span>
+                <span class="heart-tag" id="heart-her-label">Neha</span>
+              </div>
+
+              <div id="merged-heart" class="merged-heart" hidden>
+                <div class="merged-heart-aura"></div>
+                <span class="merged-heart-icon">🫀</span>
+                <span class="merged-heart-caption">Us 💜</span>
+              </div>
+            </div>
+
+            <p id="confession-hint" class="muted-text centered-text">Drag the hearts together (or tap them to draw closer)</p>
+            <div class="centered-actions">
+              <button type="button" id="confession-bring-btn" class="btn-secondary">Bring Our Hearts Together 💜</button>
+            </div>
+          </div>
+
+          <div id="confession-messages" class="confession-messages" hidden>
+            <div id="confession-lines-list" class="confession-lines-list"></div>
+            <blockquote id="confession-final" class="confession-final serif-title" hidden></blockquote>
+            <div class="centered-actions">
+              <button type="button" id="confession-reset-btn" class="btn-ghost">Replay Heart Merge ✨</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 1C: For The Days When Things Don't Feel Right (Sec 12) -->
+        <div id="panel-reassurance" class="exp-panel" role="tabpanel" hidden>
+          <div class="section-header centered">
+            <h2 id="reassurance-heading" class="serif-title section-title">For the days when things don't feel right...</h2>
+          </div>
+
+          <div class="reassurance-stage">
+            <button type="button" id="reassurance-envelope-btn" class="floating-envelope-btn" aria-expanded="false">
+              <span class="env-flap"></span>
+              <span class="env-seal">💜</span>
+              <span class="env-body-label" id="reassurance-env-prompt">Tap to open this letter whenever your heart feels heavy</span>
+            </button>
+
+            <div id="reassurance-letter-card" class="glass-card reassurance-letter-card" hidden>
+              <div id="reassurance-paragraphs" class="reassurance-paragraphs serif-body"></div>
+              <div class="centered-actions">
+                <button type="button" id="reassurance-promise-btn" class="btn-primary btn-glow">
+                  A promise for difficult days 💜
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 1D: A Hug From Me (Sec 14) -->
+        <div id="panel-hug" class="exp-panel" role="tabpanel" hidden>
+          <div class="section-header centered">
+            <h2 id="hug-heading" class="serif-title section-title">A Hug From Me 🤗</h2>
+            <p id="hug-instruction" class="section-desc">Put your finger here for 3 seconds...</p>
+          </div>
+
+          <div class="hug-stage glass-card">
+            <div class="hug-ring-wrapper">
+              <svg class="hug-progress-svg" viewBox="0 0 180 180" aria-hidden="true">
+                <circle class="hug-ring-bg" cx="90" cy="90" r="80" />
+                <circle id="hug-ring-progress" class="hug-ring-fill" cx="90" cy="90" r="80" />
+              </svg>
+              <button type="button" id="hug-heart-btn" class="hug-heart-btn" aria-label="Press and hold for 3 seconds for a hug">
+                <span class="hug-heart-emoji">💜</span>
+                <span id="hug-timer-text" class="hug-timer-text">Hold</span>
+              </button>
+            </div>
+            <p id="hug-hint" class="muted-text centered-text">Press and hold the glowing heart for 3 seconds</p>
+
+            <div id="hug-result" class="hug-result" hidden>
+              <div class="hug-embrace-visual" aria-hidden="true">🫂💜</div>
+              <p id="hug-completed-msg" class="serif-title hug-completed-msg"></p>
+              <p id="hug-sub-msg" class="muted-text"></p>
+              <div class="hug-voice-box">
+                <button type="button" id="hug-voice-play-btn" class="btn-secondary">Hear my voice too 🎙️</button>
+                <p id="hug-voice-status" class="muted-text small-note" hidden></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="door-footer-nav">
+          <button type="button" class="btn-ghost return-room-btn">← Back to Magical Room</button>
+          <button type="button" class="btn-secondary next-panel-btn" data-door="door-1">Next Inside Door 1 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         DOOR 2: 🧸 YOUR LITTLE SURPRISES
+         ====================================================================== -->
+    <section id="view-door-2" class="app-view door-experience" aria-label="Door 2: Your Little Surprises" hidden>
+      <div class="section-container">
+        <div class="door-top-bar">
+          <button type="button" class="btn-ghost return-room-btn">← Return to Room</button>
+          <span class="door-pill-title">🧸 Door 2: Your Little Surprises</span>
+        </div>
+
+        <div class="sub-tabs" role="tablist" aria-label="Door 2 Experiences">
+          <button type="button" class="sub-tab active" data-door="door-2" data-panel="panel-love-quiz" role="tab" aria-selected="true">Love Quiz 🥹</button>
+          <button type="button" class="sub-tab" data-door="door-2" data-panel="panel-scratch-cards" role="tab" aria-selected="false">Scratch Cards ✨</button>
+          <button type="button" class="sub-tab" data-door="door-2" data-panel="panel-heart-quiz" role="tab" aria-selected="false">Know My Heart 💗</button>
+          <button type="button" class="sub-tab" data-door="door-2" data-panel="panel-voice" role="tab" aria-selected="false">Voice Surprise 🎙️</button>
+        </div>
+
+        <!-- Panel 2A: Interactive Love Quiz (Sec 5) -->
+        <div id="panel-love-quiz" class="exp-panel active" role="tabpanel">
+          <div class="section-header centered">
+            <h2 id="love-quiz-heading" class="serif-title section-title">Let's see how well you know us! 🥹</h2>
+            <p id="love-quiz-sub" class="section-desc">No wrong answers here — just honest, cute ones.</p>
+          </div>
+          <div id="love-quiz-container" class="quiz-card glass-card"></div>
+        </div>
+
+        <!-- Panel 2B: Scratch-to-Reveal Surprises (Sec 6) -->
+        <div id="panel-scratch-cards" class="exp-panel" role="tabpanel" hidden>
+          <div class="section-header centered">
+            <h2 class="serif-title section-title">Scratch-to-Reveal Surprises ✨</h2>
+            <p class="section-desc">Use your finger or mouse to gently scratch off the cosmic shimmer on each card.</p>
+          </div>
+          <div id="scratch-cards-grid" class="scratch-cards-grid"></div>
+        </div>
+
+        <!-- Panel 2C: How Much Do You Know My Heart? (Sec 13) -->
+        <div id="panel-heart-quiz" class="exp-panel" role="tabpanel" hidden>
+          <div class="section-header centered">
+            <h2 id="heart-quiz-heading" class="serif-title section-title">How Much Do You Know My Heart? 💗</h2>
+            <p id="heart-quiz-sub" class="section-desc">Pick what you think — then see what's genuinely in my heart.</p>
+          </div>
+          <div id="heart-quiz-container" class="quiz-card glass-card"></div>
+        </div>
+
+        <!-- Panel 2D: Voice Surprise (Sec 17) -->
+        <div id="panel-voice" class="exp-panel" role="tabpanel" hidden>
+          <div class="section-header centered">
+            <h2 id="voice-heading" class="serif-title section-title">There's something I want you to hear...</h2>
+            <p id="voice-sub" class="section-desc">Sometimes words on a screen aren't enough. So here's my voice, just for you.</p>
+          </div>
+
+          <div class="audio-player-card glass-card" id="main-voice-player">
+            <div class="audio-player-top">
+              <div class="audio-badge-icon">🎙️</div>
+              <div>
+                <h3 id="voice-track-title" class="serif-title">A Voice Note For My Purple 💜</h3>
+                <p id="voice-track-status" class="muted-text small-note">Ready whenever you tap play</p>
+              </div>
+            </div>
+
+            <div class="waveform-container" id="voice-waveform" aria-hidden="true"></div>
+
+            <div class="audio-progress-row">
+              <span id="voice-current-time" class="time-stamp">0:00</span>
+              <input type="range" id="voice-seek-bar" class="audio-seek-bar" min="0" max="100" value="0" aria-label="Audio playback progress" />
+              <span id="voice-duration" class="time-stamp">0:00</span>
+            </div>
+
+            <div class="audio-controls">
+              <button type="button" id="voice-play-btn" class="btn-primary btn-glow">▶ Play Voice</button>
+              <button type="button" id="voice-replay-btn" class="btn-secondary">↺ Replay</button>
+            </div>
+
+            <div id="voice-fallback-box" class="audio-fallback-box" hidden>
+              <p id="voice-fallback-msg"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="door-footer-nav">
+          <button type="button" class="btn-ghost return-room-btn">← Back to Magical Room</button>
+          <button type="button" class="btn-secondary next-panel-btn" data-door="door-2">Next Inside Door 2 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         DOOR 3: 🌌 OUR UNIVERSE
+         ====================================================================== -->
+    <section id="view-door-3" class="app-view door-experience" aria-label="Door 3: Our Universe" hidden>
+      <div class="section-container">
+        <div class="door-top-bar">
+          <button type="button" class="btn-ghost return-room-btn">← Return to Room</button>
+          <span class="door-pill-title">🌌 Door 3: Our Universe</span>
+        </div>
+
+        <div class="sub-tabs" role="tablist" aria-label="Door 3 Experiences">
+          <button type="button" class="sub-tab active" data-door="door-3" data-panel="panel-constellation" role="tab" aria-selected="true">Names Universe 🌌</button>
+          <button type="button" class="sub-tab" data-door="door-3" data-panel="panel-flower" role="tab" aria-selected="false">Blooming Flower 🌷</button>
+          <button type="button" class="sub-tab" data-door="door-3" data-panel="panel-museum" role="tab" aria-selected="false">Museum 📸</button>
+          <button type="button" class="sub-tab" data-door="door-3" data-panel="panel-promises" role="tab" aria-selected="false">12 Promises 💌</button>
+          <button type="button" class="sub-tab" data-door="door-3" data-panel="panel-bucket-list" role="tab" aria-selected="false">Wish Stars ✨</button>
+        </div>
+
+        <!-- Panel 3A: Our Little Universe: Moving Names to a Heart (Sec 7) -->
+        <div id="panel-constellation" class="exp-panel active" role="tabpanel">
+          <div class="constellation-wrapper glass-card">
+            <canvas id="constellation-canvas" aria-label="Interactive cosmic galaxy where glowing names form a heart and bloom into a flower"></canvas>
+            <div class="constellation-overlay-top">
+              <span id="constellation-stage-label" class="cosmic-badge">✨ Touch or move across the stars</span>
+            </div>
+            <div class="constellation-overlay-bottom">
+              <h2 id="constellation-central-text" class="serif-title constellation-central-text" hidden>NEHA 💜</h2>
+              <p id="constellation-supporting-text" class="constellation-supporting" hidden></p>
+              <p id="constellation-final-text" class="handwritten-text constellation-final-line" hidden></p>
+              <div class="constellation-controls">
+                <button type="button" id="constellation-next-stage-btn" class="btn-secondary btn-sm">Form Heart 💜</button>
+                <button type="button" id="constellation-replay-btn" class="btn-ghost btn-sm">↺ Replay</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3B: The Flower That Blooms For You (Sec 8) -->
+        <div id="panel-flower" class="exp-panel" role="tabpanel" hidden>
+          <div class="section-header centered">
+            <h2 class="serif-title section-title">The Flower That Blooms For You 🌷</h2>
+            <p id="flower-opening-msg" class="section-desc">I have something for you. But this time, you have to make it bloom.</p>
+          </div>
+
+          <div class="flower-garden glass-card" id="flower-garden">
+            <canvas id="flower-particles-canvas" aria-hidden="true"></canvas>
+
+            <!-- Interactive SVG Flower (animates from glowing seed -> stem -> leaves -> petals) -->
+            <div class="flower-svg-container" id="flower-svg-container">
+              <svg id="blooming-flower-svg" viewBox="0 0 260 320" class="blooming-flower-svg" role="img" aria-label="Interactive blooming flower">
+                <defs>
+                  <radialGradient id="seedGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fff5fb" />
+                    <stop offset="45%" stop-color="#f9a8d4" />
+                    <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="stemGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                    <stop offset="0%" stop-color="#2d6a4f" />
+                    <stop offset="100%" stop-color="#74c69d" />
+                  </linearGradient>
+                  <linearGradient id="petalOuter" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#7c3aed" />
+                    <stop offset="55%" stop-color="#d946ef" />
+                    <stop offset="100%" stop-color="#fbcfe8" />
+                  </linearGradient>
+                  <linearGradient id="petalInner" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#ec4899" />
+                    <stop offset="60%" stop-color="#f9a8d4" />
+                    <stop offset="100%" stop-color="#fff1f2" />
+                  </linearGradient>
+                  <radialGradient id="coreGold" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fef08a" />
+                    <stop offset="65%" stop-color="#f59e0b" />
+                    <stop offset="100%" stop-color="#ec4899" />
+                  </radialGradient>
+                </defs>
+
+                <!-- Soft soil / cosmic glow base -->
+                <ellipse cx="130" cy="282" rx="72" ry="14" fill="rgba(168, 85, 247, 0.22)" />
+
+                <!-- Stem -->
+                <path id="flower-stem" d="M 130 278 Q 122 220 130 142" fill="none" stroke="url(#stemGrad)" stroke-width="5.5" stroke-linecap="round" class="svg-stem" />
+
+                <!-- Leaves -->
+                <path id="flower-leaf-left" d="M 127 224 C 92 214 74 188 86 174 C 102 182 118 198 127 224 Z" fill="#52b788" class="svg-leaf leaf-left" />
+                <path id="flower-leaf-right" d="M 128 198 C 164 188 184 162 172 148 C 156 156 138 172 128 198 Z" fill="#74c69d" class="svg-leaf leaf-right" />
+
+                <!-- Petals Group (centered around 130, 134) -->
+                <g id="flower-petals-group" transform="translate(130, 134)">
+                  <path class="svg-petal petal-1" d="M 0 0 C -26 -18 -34 -62 0 -84 C 34 -62 26 -18 0 0 Z" fill="url(#petalOuter)" />
+                  <path class="svg-petal petal-2" d="M 0 0 C -26 -18 -34 -62 0 -84 C 34 -62 26 -18 0 0 Z" fill="url(#petalOuter)" />
+                  <path class="svg-petal petal-3" d="M 0 0 C -26 -18 -34 -62 0 -84 C 34 -62 26 -18 0 0 Z" fill="url(#petalOuter)" />
+                  <path class="svg-petal petal-4" d="M 0 0 C -26 -18 -34 -62 0 -84 C 34 -62 26 -18 0 0 Z" fill="url(#petalOuter)" />
+                  <path class="svg-petal petal-5" d="M 0 0 C -26 -18 -34 -62 0 -84 C 34 -62 26 -18 0 0 Z" fill="url(#petalOuter)" />
+                  <path class="svg-petal petal-6" d="M 0 0 C -22 -14 -28 -50 0 -68 C 28 -50 22 -14 0 0 Z" fill="url(#petalInner)" />
+                  <path class="svg-petal petal-7" d="M 0 0 C -22 -14 -28 -50 0 -68 C 28 -50 22 -14 0 0 Z" fill="url(#petalInner)" />
+                  <path class="svg-petal petal-8" d="M 0 0 C -22 -14 -28 -50 0 -68 C 28 -50 22 -14 0 0 Z" fill="url(#petalInner)" />
+                  <circle class="svg-flower-core" cx="0" cy="-6" r="14" fill="url(#coreGold)" />
+                </g>
+
+                <!-- Glowing Interactive Seed -->
+                <g id="flower-seed-group" class="svg-seed" transform="translate(130, 272)">
+                  <circle cx="0" cy="0" r="28" fill="url(#seedGlow)" class="seed-aura" />
+                  <ellipse cx="0" cy="0" rx="10" ry="13" fill="#f9a8d4" stroke="#fff" stroke-width="1.5" />
+                </g>
+              </svg>
+
+              <button type="button" id="flower-seed-btn" class="flower-seed-hitbox" aria-label="Touch the glowing seed to make the flower bloom">
+                <span id="flower-seed-prompt">Touch the glowing seed ✨</span>
+              </button>
+            </div>
+
+            <div id="flower-message-box" class="flower-message-box" hidden>
+              <p id="flower-final-msg" class="serif-body"></p>
+              <p id="flower-tagline" class="serif-title flower-tagline"></p>
+              <div class="centered-actions">
+                <button type="button" id="accept-flower-btn" class="btn-primary btn-glow">Accept my flower 🌷</button>
+              </div>
+              <p id="flower-signature" class="handwritten-text flower-signature" hidden></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3C: Our Little Relationship Museum (Sec 11) -->
+        <div id="panel-museum" class="exp-panel" role="tabpanel" hidden>
+          <div class="section-header centered">
+            <h2 id="museum-heading" class="serif-title section-title">Our Little Relationship Museum</h2>
+            <p id="museum-sub" class="section-desc"></p>
+          </div>
+          <div id="museum-sections" class="museum-sections"></div>
+        </div>
+
+        <!-- Panel 3D: Twelve Promises for Twelve Months (Sec 15) -->
+        <div id="panel-promises" class="exp-panel" role="tabpanel" hidden>
+          <div class="section-header centered">
+            <h2 id="promises-heading" class="serif-title section-title">12 months. 12 little promises. One special person.</h2>
+            <p id="promises-sub" class="section-desc">Tap each monthly envelope to open your promise for 2027.</p>
+            <span id="promises-counter" class="cosmic-badge">0 / 12 Opened</span>
+          </div>
+          <div id="promises-grid" class="promises-grid"></div>
+        </div>
+
+        <!-- Panel 3E: Our Future Bucket List (Sec 16) -->
+        <div id="panel-bucket-list" class="exp-panel" role="tabpanel" hidden>
+          <div class="section-header centered">
+            <h2 id="bucket-heading" class="serif-title section-title">Our Future Bucket List ✨</h2>
+            <p id="bucket-sub" class="section-desc"></p>
+          </div>
+
+          <div class="wish-board glass-card">
+            <div id="wish-stars-grid" class="wish-stars-grid"></div>
+
+            <div id="wish-active-card" class="wish-active-card" hidden>
+              <span id="wish-active-icon" class="wish-active-icon">✨</span>
+              <p id="wish-active-text" class="serif-title"></p>
+            </div>
+
+            <form id="add-wish-form" class="add-wish-form">
+              <label for="new-wish-input" class="sr-only">Add your own future wish</label>
+              <input type="text" id="new-wish-input" class="cosmic-input" placeholder="Write a dream or wish for us..." maxlength="140" required />
+              <button type="submit" id="add-wish-btn" class="btn-primary">Add our own wish ✨</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="door-footer-nav">
+          <button type="button" class="btn-ghost return-room-btn">← Back to Magical Room</button>
+          <button type="button" class="btn-secondary next-panel-btn" data-door="door-3">Next Inside Door 3 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         DOOR 4: 🔐 A SECRET MEANT ONLY FOR YOU
+         ====================================================================== -->
+    <section id="view-door-4" class="app-view door-experience" aria-label="Door 4: A Secret Meant Only For You" hidden>
+      <div class="section-container">
+        <div class="door-top-bar">
+          <button type="button" class="btn-ghost return-room-btn">← Return to Room</button>
+          <span class="door-pill-title">🔐 Door 4: A Secret Meant Only For You</span>
+        </div>
+
+        <div class="sub-tabs" role="tablist" aria-label="Door 4 Experiences">
+          <button type="button" class="sub-tab active" data-door="door-4" data-panel="panel-secret-letter" role="tab" aria-selected="true">Secret Password Letter 🔐</button>
+          <button type="button" class="sub-tab" data-door="door-4" data-panel="panel-time-capsule" role="tab" aria-selected="false">2027 Time Capsule 💌</button>
+        </div>
+
+        <!-- Panel 4A: Secret Password Letter (Sec 18) -->
+        <div id="panel-secret-letter" class="exp-panel active" role="tabpanel">
+          <div class="section-header centered">
+            <h2 id="secret-heading" class="serif-title section-title">Some things are meant only for us...</h2>
+            <p id="secret-hint" class="section-desc"></p>
+          </div>
+
+          <div class="secret-stage glass-card">
+            <form id="secret-password-form" class="secret-form">
+              <div class="secret-lock-icon" id="secret-lock-icon">🔐</div>
+              <label for="secret-password-input" class="sr-only">Enter the secret word</label>
+              <input type="text" id="secret-password-input" class="cosmic-input centered-input" placeholder="Enter secret word..." autocomplete="off" />
+              <p id="secret-error-msg" class="error-text" role="alert" hidden></p>
+              <button type="submit" id="secret-unlock-btn" class="btn-primary btn-glow">Unlock Letter 💜</button>
+            </form>
+
+            <div id="secret-envelope-stage" class="secret-envelope-stage" hidden>
+              <div class="glowing-envelope-opened">
+                <div class="opened-letter-paper">
+                  <div id="secret-letter-body" class="serif-body"></div>
+                  <p id="secret-letter-sig" class="handwritten-text"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 4B: The Digital Time Capsule (Sec 19) -->
+        <div id="panel-time-capsule" class="exp-panel" role="tabpanel" hidden>
+          <div class="section-header centered">
+            <span class="eyebrow">WRITTEN IN DECEMBER 2026 &bull; DELIVERED TO DECEMBER 2027</span>
+            <h2 id="capsule-heading" class="serif-title section-title">A Message From The Past...</h2>
+            <p id="capsule-sub" class="section-desc"></p>
+          </div>
+
+          <div id="capsule-preview-notice" class="capsule-preview-notice" hidden>
+            🔧 <strong>DEVELOPER PREVIEW MODE</strong> — Showing unlocked animation for testing. Real lock date (31 Dec 2027 IST) is untouched.
+          </div>
+
+          <div class="capsule-chamber glass-card" id="capsule-chamber">
+            <canvas id="capsule-fireworks-canvas" aria-hidden="true"></canvas>
+
+            <!-- Calendar & Glass Capsule -->
+            <div class="capsule-visual-header">
+              <div class="calendar-badge" aria-label="Unlock Date 31 December 2027">
+                <span class="cal-month" id="capsule-cal-month">DECEMBER 2027</span>
+                <span class="cal-day" id="capsule-cal-day">31</span>
+                <span class="cal-tz">00:00:00 IST</span>
+              </div>
+
+              <div class="glass-capsule-vessel" id="capsule-vessel">
+                <div class="capsule-lock-anim" id="capsule-lock-icon">🔒</div>
+                <div class="capsule-sealed-env" id="capsule-env-icon">💌</div>
+              </div>
+            </div>
+
+            <!-- Locked State -->
+            <div id="capsule-locked-view" class="capsule-locked-view">
+              <h3 id="capsule-locked-title" class="serif-title">Not yet, my purple...</h3>
+              <p id="capsule-locked-msg" class="muted-text"></p>
+
+              <div class="countdown-grid compact-countdown" role="timer" aria-live="off">
+                <div class="countdown-unit">
+                  <span id="cap-days" class="countdown-num">000</span>
+                  <span class="countdown-label">Days</span>
+                </div>
+                <div class="countdown-sep">:</div>
+                <div class="countdown-unit">
+                  <span id="cap-hours" class="countdown-num">00</span>
+                  <span class="countdown-label">Hours</span>
+                </div>
+                <div class="countdown-sep">:</div>
+                <div class="countdown-unit">
+                  <span id="cap-minutes" class="countdown-num">00</span>
+                  <span class="countdown-label">Minutes</span>
+                </div>
+                <div class="countdown-sep">:</div>
+                <div class="countdown-unit">
+                  <span id="cap-seconds" class="countdown-num">00</span>
+                  <span class="countdown-label">Seconds</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Unlocked State -->
+            <div id="capsule-unlocked-view" class="capsule-unlocked-view" hidden>
+              <div class="capsule-letter-paper">
+                <div id="capsule-typed-letter" class="capsule-typed-letter serif-body"></div>
+                <p id="capsule-bottom-date" class="capsule-bottom-date handwritten-text" hidden></p>
+                <p id="capsule-custom-sig" class="handwritten-text" hidden></p>
+                <p id="capsule-hidden-ps" class="capsule-hidden-ps" hidden></p>
+
+                <!-- Optional Capsule Photo -->
+                <div id="capsule-photo-wrap" class="capsule-photo-wrap" hidden></div>
+
+                <!-- Optional Second Voice Recording -->
+                <div id="capsule-audio-wrap" class="capsule-audio-wrap" hidden>
+                  <h4 id="capsule-audio-title" class="serif-title">A Voice From December 2026 💌</h4>
+                  <div class="audio-controls">
+                    <button type="button" id="capsule-audio-play-btn" class="btn-secondary">▶ Play Capsule Voice</button>
+                  </div>
+                  <p id="capsule-audio-status" class="muted-text small-note"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="door-footer-nav">
+          <button type="button" class="btn-ghost return-room-btn">← Back to Magical Room</button>
+          <button type="button" class="btn-secondary next-panel-btn" data-door="door-4">Next Inside Door 4 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         THE LAST DOOR: CHOOSE US AGAIN 💍 (Sec 20)
+         ====================================================================== -->
+    <section id="view-last-door" class="app-view" aria-label="The Last Door: Choose Us Again" hidden>
+      <div class="section-container">
+        <div class="door-top-bar">
+          <button type="button" class="btn-ghost return-room-btn">← Return to Room</button>
+          <span class="door-pill-title">💍 The Last Door</span>
+        </div>
+
+        <div class="last-door-stage glass-card centered">
+          <h2 id="last-door-heading" class="serif-title section-title">One last thing before we enter 2027...</h2>
+
+          <button type="button" id="mysterious-door-btn" class="mysterious-door-btn" aria-expanded="false">
+            <span class="mysterious-door-glow"></span>
+            <span class="mysterious-door-icon">🚪✨</span>
+            <span id="last-door-prompt">Tap to open the final door ✨</span>
+          </button>
+
+          <div id="last-door-question-box" class="last-door-question-box" hidden>
+            <p id="last-door-question" class="serif-title last-door-question"></p>
+            <div id="last-door-options" class="last-door-options"></div>
+          </div>
+
+          <div id="last-door-reveal" class="last-door-reveal" hidden>
+            <p id="last-door-reaction" class="muted-text"></p>
+            <p id="last-door-final-msg" class="serif-title last-door-final-msg"></p>
+            <div class="glowing-finale-heart" aria-hidden="true">💜</div>
+            <button type="button" id="enter-finale-btn" class="btn-primary btn-glow btn-lg">
+              Enter 2027 Together 🎆
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         THE GRAND NEW YEAR FINALE 🎆 (Sec 21)
+         ====================================================================== -->
+    <section id="view-finale" class="app-view" aria-label="The Grand New Year Finale" hidden>
+      <canvas id="finale-fireworks-canvas" aria-hidden="true"></canvas>
+
+      <div class="finale-content">
+        <!-- 3... 2... 1... Countdown -->
+        <div id="finale-countdown-stage" class="finale-countdown-stage">
+          <span id="finale-countdown-number" class="finale-countdown-number serif-title">3</span>
+        </div>
+
+        <!-- Celebration Reveal -->
+        <div id="finale-reveal-stage" class="finale-reveal-stage" hidden>
+          <div class="finale-heart-burst" aria-hidden="true">💜</div>
+          <h1 id="finale-heading" class="serif-title finale-heading">HAPPY NEW YEAR, MY PURPLE! 💜</h1>
+          <div id="finale-year" class="finale-year">2027</div>
+          <p id="finale-line-1" class="finale-line serif-title">New year. New memories. Same favourite person.</p>
+          <p id="finale-line-2" class="finale-line">I want you in every chapter. ❤️</p>
+          <p id="finale-forever" class="handwritten-text finale-forever">Forever yours.</p>
+
+          <div id="finale-personal-letter" class="glass-card finale-personal-letter"></div>
+
+          <div class="finale-actions">
+            <button type="button" id="replay-finale-btn" class="btn-primary btn-glow">Replay Finale ✨</button>
+            <button type="button" class="btn-ghost return-room-btn">Return to Magical Room 💜</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modular JavaScript (Order matters: config -> storage -> animations -> features -> navigation -> main) -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/animations.js"></script>
+  <script defer src="js/countdown.js"></script>
+  <script defer src="js/quiz.js"></script>
+  <script defer src="js/scratch-cards.js"></script>
+  <script defer src="js/constellation.js"></script>
+  <script defer src="js/flower.js"></script>
+  <script defer src="js/confession.js"></script>
+  <script defer src="js/letter-wall.js"></script>
+  <script defer src="js/museum.js"></script>
+  <script defer src="js/promises.js"></script>
+  <script defer src="js/bucket-list.js"></script>
+  <script defer src="js/audio-player.js"></script>
+  <script defer src="js/time-capsule.js"></script>
+  <script defer src="js/finale.js"></script>
+  <script defer src="js/navigation.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

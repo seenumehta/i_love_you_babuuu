@@ -1,0 +1,143 @@
+/* ============================================================================
+ * 00:00 — A NEW YEAR WITH YOU 💜
+ * Mobile-First & Responsive Breakpoints (css/responsive.css)
+ * ========================================================================== */
+
+@media (max-width: 960px) {
+  .doors-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .promises-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  :root {
+    --nav-height: 58px;
+  }
+
+  .persistent-nav {
+    padding: 0 0.65rem;
+  }
+
+  .nav-brand-text,
+  .nav-pill-label {
+    display: none;
+  }
+
+  .nav-location {
+    max-width: 145px;
+  }
+
+  .nav-progress-track {
+    width: 82px;
+  }
+
+  .countdown-grid {
+    gap: 0.35rem;
+  }
+
+  .countdown-unit {
+    min-width: 62px;
+    padding: 0.65rem 0.35rem;
+  }
+
+  .countdown-sep {
+    font-size: 1.3rem;
+  }
+
+  .doors-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .door-card {
+    flex-direction: row;
+    text-align: left;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .door-arch {
+    width: 78px;
+    height: 104px;
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .door-emoji {
+    font-size: 1.7rem;
+  }
+
+  .last-door-banner {
+    flex-direction: column;
+    text-align: center;
+    padding: 1.35rem 1.15rem;
+  }
+
+  .promises-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .promise-envelope {
+    min-height: 146px;
+    padding: 0.8rem;
+  }
+
+  .hearts-arena {
+    height: 200px;
+  }
+
+  .draggable-heart {
+    width: 78px;
+    height: 78px;
+  }
+
+  .heart-glyph {
+    font-size: 1.85rem;
+  }
+
+  .constellation-wrapper {
+    height: 68vh;
+    min-height: 410px;
+  }
+
+  .quiz-card,
+  .audio-player-card,
+  .capsule-chamber,
+  .secret-stage,
+  .reassurance-letter-card {
+    padding: 1.35rem 1.1rem;
+  }
+
+  .door-footer-nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .door-footer-nav button {
+    width: 100%;
+  }
+
+  .wish-stars-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 380px) {
+  .countdown-unit {
+    min-width: 54px;
+  }
+
+  .countdown-num {
+    font-size: 1.65rem;
+  }
+
+  .sub-tab {
+    font-size: 0.78rem;
+    padding: 0.45rem 0.78rem;
+  }
+}
